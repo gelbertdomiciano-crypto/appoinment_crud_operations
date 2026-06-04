@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="page-header">
+        <h1><i class="bi bi-grid-1x2-fill"></i>Dashboard</h1>
+        <a href="{% url 'appointment_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>New Appointment
+        </a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card gradient-1">
+                <i class="bi bi-calendar-check stat-icon"></i>
+                <div class="stat-value">{{ total_appointments }}</div>
+                <div class="stat-label">Total Appointments</div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card gradient-2">
+                <i class="bi bi-calendar-day stat-icon"></i>
+                <div class="stat-value">{{ today_appointments }}</div>
+                <div class="stat-label">Today's Appointments</div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card gradient-3">
+                <i class="bi bi-clock-history stat-icon"></i>
+                <div class="stat-value">{{ pending_appointments }}</div>
+                <div class="stat-label">Pending Approvals</div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card gradient-4">
+                <i class="bi bi-people stat-icon"></i>
+                <div class="stat-value">{{ total_patients }}</div>
+                <div class="stat-label">Registered Patients</div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card gradient-5">
+                <i class="bi bi-person-badge stat-icon"></i>
+                <div class="stat-value">{{ total_doctors }}</div>
+                <div class="stat-label">Active Doctors</div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card gradient-6">
+                <i class="bi bi-building stat-icon"></i>
+                <div class="stat-value">{{ total_departments }}</div>
+                <div class="stat-label">Departments</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Row -->
+    <div class="row g-4">
+        <!-- Upcoming Appointments -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-calendar2-event me-2 text-primary"></i>Upcoming Appointments</span>
+                    <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if upcoming_appointments %}
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for apt in upcoming_appointments %}
+                                    <tr>
+                                        <td>{{ apt.patient.full_name }}</td>
+                                        <td>{{ apt.doctor.full_name }}</td>
+                                        <td>{{ apt.appointment_date|date:"M d" }} {{ apt.appointment_time|time:"h:i A" }}</td>
+                                        <td><span class="badge {{ apt.status_badge_class }}">{{ apt.get_status_display }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-calendar-x"></i>
+                            <h5>No upcoming appointments</h5>
+                            <p>Schedule a new appointment to get started.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Appointments -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-clock-history me-2 text-primary"></i>Recent Activity</span>
+                    <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_appointments %}
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for apt in recent_appointments %}
+                                    <tr>
+                                        <td>{{ apt.patient.full_name }}</td>
+                                        <td>{{ apt.doctor.full_name }}</td>
+                                        <td>{{ apt.appointment_date|date:"M d" }}</td>
+                                        <td><span class="badge {{ apt.status_badge_class }}">{{ apt.get_status_display }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-inbox"></i>
+                            <h5>No recent activity</h5>
+                            <p>Your recent appointments will appear here.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

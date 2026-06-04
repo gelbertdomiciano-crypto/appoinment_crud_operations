@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Patients{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="page-header">
+        <h1><i class="bi bi-people-fill"></i>Patients</h1>
+        <a href="{% url 'patient_create' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i>Register Patient
+        </a>
+    </div>
+
+    <form method="get" class="filter-bar">
+        <div class="search-input-group">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search patients..." id="patientSearch">
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i>Search
+        </button>
+        {% if search %}
+            <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg me-1"></i>Clear
+            </a>
+        {% endif %}
+    </form>
+
+    <div class="table-container">
+        {% if patients %}
+            <div class="table-responsive">
+                <table class="table" id="patientsTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Gender</th>
+                            <th>Date of Birth</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr>
+                            <td class="text-muted">{{ patient.pk }}</td>
+                            <td><strong>{{ patient.full_name }}</strong></td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.phone|default:"—" }}</td>
+                            <td>{{ patient.get_gender_display|default:"—" }}</td>
+                            <td>{{ patient.date_of_birth|date:"M d, Y"|default:"—" }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-action btn-outline-primary" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'patient_update' patient.pk %}" class="btn btn-action btn-outline-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'patient_delete' patient.pk %}" class="btn btn-action btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-person-x"></i>
+                <h5>No patients found</h5>
+                <p>{% if search %}Try a different search term.{% else %}Register your first patient.{% endif %}</p>
+                <a href="{% url 'patient_create' %}" class="btn btn-primary mt-2">
+                    <i class="bi bi-person-plus me-1"></i>Register Patient
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

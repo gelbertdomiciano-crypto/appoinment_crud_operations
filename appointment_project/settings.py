@@ -75,20 +75,30 @@ WSGI_APPLICATION = 'appointment_project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'appointment_db',
-        'USER': 'admin',
-        'PASSWORD': 'MySQLPass123!',
-        'HOST': 'appoinmentdb.cccavkbjwzob.us-east-1.rds.amazonaws.com',
-        'PORT': '3306',
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-            'ssl': {'ca': None},
-        },
+USE_LOCAL_SQLITE = os.environ.get('USE_LOCAL_SQLITE', 'True') == 'True'
+
+if USE_LOCAL_SQLITE:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': 'appointmentdb',
+            'USER': 'admin',
+            'PASSWORD': 'MySQLPass123!',
+            'HOST': 'appointmentdb.cbu62cm68wwu.eu-west-2.rds.amazonaws.com',
+            'PORT': '3306',
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'ssl': {'ca': None},
+            },
+        }
+    }
 
 
 # Password validation

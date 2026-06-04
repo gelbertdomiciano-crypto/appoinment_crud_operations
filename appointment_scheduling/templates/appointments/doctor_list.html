@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctors{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="page-header">
+        <h1><i class="bi bi-person-badge-fill"></i>Doctors</h1>
+        <a href="{% url 'doctor_create' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i>Add Doctor
+        </a>
+    </div>
+
+    <form method="get" class="filter-bar">
+        <div class="search-input-group">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search doctors..." id="doctorSearch">
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i>Search
+        </button>
+        {% if search %}
+            <a href="{% url 'doctor_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg me-1"></i>Clear
+            </a>
+        {% endif %}
+    </form>
+
+    <div class="table-container">
+        {% if doctors %}
+            <div class="table-responsive">
+                <table class="table" id="doctorsTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Specialization</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor in doctors %}
+                        <tr>
+                            <td class="text-muted">{{ doctor.pk }}</td>
+                            <td><strong>{{ doctor.full_name }}</strong></td>
+                            <td>{{ doctor.email }}</td>
+                            <td>
+                                {% if doctor.department %}
+                                    <span class="badge bg-light text-dark">{{ doctor.department.name }}</span>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ doctor.specialization|default:"—" }}</td>
+                            <td>
+                                {% if doctor.is_available %}
+                                    <span class="badge bg-success">Available</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Unavailable</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-action btn-outline-primary" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'doctor_update' doctor.pk %}" class="btn btn-action btn-outline-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'doctor_delete' doctor.pk %}" class="btn btn-action btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-person-x"></i>
+                <h5>No doctors found</h5>
+                <p>{% if search %}Try a different search term.{% else %}Add your first doctor.{% endif %}</p>
+                <a href="{% url 'doctor_create' %}" class="btn btn-primary mt-2">
+                    <i class="bi bi-person-plus me-1"></i>Add Doctor
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
